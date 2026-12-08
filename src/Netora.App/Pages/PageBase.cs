@@ -55,7 +55,7 @@ public abstract class PageBase : UserControl
     protected void Header(string title, UIElement? right = null, string? subtitle = null)
     {
         var left = Ui.V(2, Ui.Header(title), subtitle is null ? null : Ui.Sub(subtitle, 13));
-        Add(right is null ? left : Ui.Row((Ui.Star(), left), (Ui.Auto, right)), 20);
+        Add(right is null ? left : (UIElement)Ui.Row((Ui.Star(), left), (Ui.Auto, right)), 20);
     }
 
     protected static ComboBox PeriodPicker(PeriodKind selected, Action<PeriodKind> changed) =>
