@@ -21,9 +21,17 @@ public static class InterfaceReader
             try { stats = ni.GetIPStatistics(); }
             catch { continue; }
             var type = ni.NetworkInterfaceType;
+            bool hasIp = true, hasGateway = false;
+            try
+            {
+                var ip = ni.GetIPProperties();
+                hasIp = ip.UnicastAddresses.Count > 0;
+                hasGateway = ip.GatewayAddresses.Any(g => !g.Address.Equals(System.Net.IPAddress.Any) && !g.Address.Equals(System.Net.IPAddress.IPv6Any));
+            }
+            catch { /* keep defaults */ }
             var role = InterfaceClassifier.Classify(ni.Name, ni.Description,
                 type == NetworkInterfaceType.Loopback,
-                type is NetworkInterfaceType.Tunnel or NetworkInterfaceType.Ppp);
+                type is NetworkInterfaceType.Tunnel or NetworkInterfaceType.Ppp, hasIp, hasGateway);
             list.Add(new InterfaceSample(ni.Id, ni.Name, ni.Description, role, stats.BytesReceived, stats.BytesSent));
         }
         return list;

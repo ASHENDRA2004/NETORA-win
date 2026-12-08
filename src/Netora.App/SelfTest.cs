@@ -57,7 +57,7 @@ public static class SelfTest
             long downloaded = Download(out string url, out double seconds);
             Thread.Sleep(1500);
             report["adapterDeltas"] = InterfaceReader.Read()
-                .Select(a => new { a.Name, Role = a.Role.ToString(), Received = before.TryGetValue(a.Id, out var b) ? a.Received - b.Received : -1 })
+                .Select(a => new { a.Name, a.Description, Role = a.Role.ToString(), Received = before.TryGetValue(a.Id, out var b) ? a.Received - b.Received : -1 })
                 .ToList();
             report["download"] = new { url, bytes = downloaded, seconds };
             Check("download", downloaded > 5_000_000, $"{downloaded:N0} bytes in {seconds:0.0} s");

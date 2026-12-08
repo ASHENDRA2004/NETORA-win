@@ -29,11 +29,21 @@ public static class InterfaceClassifier
     /// <summary>NDIS filter instances are named "<adapter>-<filter name>-0000".</summary>
     private static readonly System.Text.RegularExpressions.Regex FilterInstance = new(@"-\d{4}$", System.Text.RegularExpressions.RegexOptions.Compiled);
 
-    public static InterfaceRole Classify(string name, string description, bool isLoopback, bool isTunnelOrPpp)
+    /// <param name="hasIpAddress">False when no IP stack is bound to the adapter (for example the physical NIC under a
+    /// Hyper-V external switch, or an SR-IOV "accelerated networking" virtual function). Its packets are delivered through
+    /// another adapter that has the address, so counting both doubles usage.</param>
+    /// <param name="hasGateway">True when the adapter has a default gateway. A Hyper-V vEthernet adapter with a gateway is
+    /// the host's real connection (external switch); without one it is an internal switch such as WSL or Default Switch.</param>
+    public static InterfaceRole Classify(string name, string description, bool isLoopback, bool isTunnelOrPpp,
+                                         bool hasIpAddress = true, bool hasGateway = false)
     {
         if (isLoopback) return InterfaceRole.Ignored;
         if (FilterInstance.IsMatch(name.Trim()) || FilterInstance.IsMatch(description.Trim())) return InterfaceRole.Ignored;
+        if (!hasIpAddress) return InterfaceRole.Ignored;
         string text = (name + " " + description).ToLowerInvariant();
+        if (hasGateway && (text.Contains("vethernet") || text.Contains("hyper-v virtual ethernet"))
+            && !text.Contains("wsl") && !text.Contains("default switch"))
+            return InterfaceRole.Physical;
         foreach (var m in IgnoredMarkers) if (text.Contains(m)) return InterfaceRole.Ignored;
         foreach (var m in VpnMarkers) if (text.Contains(m)) return InterfaceRole.Tunnel;
         return isTunnelOrPpp ? InterfaceRole.Tunnel : InterfaceRole.Physical;

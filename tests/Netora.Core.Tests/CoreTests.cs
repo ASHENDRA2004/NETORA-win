@@ -149,6 +149,18 @@ public class CounterTests
     [InlineData("Wi-Fi-Virtual WiFi Filter Driver-0000", "Intel(R) Wi-Fi 6 AX201 160MHz-Virtual WiFi Filter Driver-0000", false, false, InterfaceRole.Ignored)]
     public void ClassifiesAdapters(string name, string desc, bool loopback, bool tunnel, InterfaceRole expected) =>
         Assert.Equal(expected, InterfaceClassifier.Classify(name, desc, loopback, tunnel));
+
+    [Theory]
+    // Azure accelerated networking / SR-IOV VF: no IP bound, traffic is also counted on the synthetic adapter.
+    [InlineData("Ethernet 4", "Mellanox ConnectX-5 Ex Virtual Adapter", false, false, InterfaceRole.Ignored)]
+    // Physical NIC under a Hyper-V external switch: no IP bound; the host's traffic is on vEthernet.
+    [InlineData("Ethernet", "Intel(R) Ethernet Connection I219-V", false, false, InterfaceRole.Ignored)]
+    [InlineData("vEthernet (External)", "Hyper-V Virtual Ethernet Adapter #2", true, true, InterfaceRole.Physical)]
+    [InlineData("vEthernet (Default Switch)", "Hyper-V Virtual Ethernet Adapter", true, true, InterfaceRole.Ignored)]
+    [InlineData("vEthernet (WSL)", "Hyper-V Virtual Ethernet Adapter #3", true, false, InterfaceRole.Ignored)]
+    [InlineData("Wi-Fi", "Intel(R) Wi-Fi 6 AX201 160MHz", true, true, InterfaceRole.Physical)]
+    public void ClassifiesBoundAdapters(string name, string desc, bool hasIp, bool hasGateway, InterfaceRole expected) =>
+        Assert.Equal(expected, InterfaceClassifier.Classify(name, desc, false, false, hasIp, hasGateway));
 }
 
 public class PeriodTests
