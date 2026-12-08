@@ -126,8 +126,8 @@ public sealed class MonitorService : IDisposable
                     foreach (var (pid, bytes) in _etw.Drain())
                     {
                         var app = _resolver.Resolve(pid);
-                        var cur = byApp.GetValueOrDefault(app.Key, (app, Traffic.Zero));
-                        byApp[app.Key] = (cur.App, cur.Traffic + new Traffic(bytes.Rx, bytes.Tx));
+                        byApp.TryGetValue(app.Key, out var cur);
+                        byApp[app.Key] = (app, cur.Traffic + new Traffic(bytes.Rx, bytes.Tx));
                     }
                     foreach (var (_, (app, traffic)) in byApp)
                     {

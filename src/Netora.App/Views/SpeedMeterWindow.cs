@@ -48,9 +48,12 @@ public sealed class SpeedMeterWindow : Window
         menu.Items.Add(MenuItem("Live monitor", () => openPage("live")));
         menu.Items.Add(MenuItem("Hide speed meter", hide));
         frame.ContextMenu = menu;
-        frame.MouseLeftButtonDown += (_, e) => { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); };
+        frame.MouseLeftButtonDown += (_, e) =>
+        {
+            if (e.ClickCount == 2) { openPage("live"); return; }
+            if (e.ButtonState == MouseButtonState.Pressed) DragMove();
+        };
         frame.MouseLeftButtonUp += (_, _) => SavePosition();
-        frame.MouseDoubleClick += (_, _) => openPage("live");
 
         WindowStartupLocation = WindowStartupLocation.Manual;
         var wa = SystemParameters.WorkArea;
