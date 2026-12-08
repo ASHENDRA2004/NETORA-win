@@ -53,7 +53,12 @@ public static class SelfTest
             monitor.Start(perApp: true);
             Thread.Sleep(2500); // baseline + first samples
 
+            var before = InterfaceReader.Read().ToDictionary(a => a.Id);
             long downloaded = Download(out string url, out double seconds);
+            Thread.Sleep(1500);
+            report["adapterDeltas"] = InterfaceReader.Read()
+                .Select(a => new { a.Name, Role = a.Role.ToString(), Received = before.TryGetValue(a.Id, out var b) ? a.Received - b.Received : -1 })
+                .ToList();
             report["download"] = new { url, bytes = downloaded, seconds };
             Check("download", downloaded > 5_000_000, $"{downloaded:N0} bytes in {seconds:0.0} s");
 
@@ -70,7 +75,8 @@ public static class SelfTest
             report["samples"] = samples.Count;
             report["sampledTraffic"] = new { sampled.Received, sampled.Sent };
             Check("sampler", samples.Count >= 3, $"{samples.Count} samples");
-            Check("adapter counters saw the download", sampled.Received >= downloaded * 0.9,
+            // At least the download, and not a multiple of it (which would mean the same traffic counted on several layers).
+            Check("adapter counters saw the download once", sampled.Received >= downloaded * 0.9 && sampled.Received <= downloaded * 1.5 + 5_000_000,
                   $"adapters received {sampled.Received:N0} bytes while {downloaded:N0} were downloaded");
 
             report["perAppActive"] = monitor.PerAppActive;

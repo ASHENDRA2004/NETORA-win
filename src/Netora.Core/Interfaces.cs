@@ -20,12 +20,19 @@ public static class InterfaceClassifier
     {
         "loopback", "hyper-v virtual", "vethernet", "virtualbox", "vmware", "wsl", "docker", "npcap",
         "wi-fi direct virtual", "wifi direct virtual", "microsoft kernel debug", "teredo", "isatap", "6to4",
-        "ip-https", "wan miniport", "pseudo-interface"
+        "ip-https", "wan miniport", "pseudo-interface",
+        // NDIS filter layers that Windows lists as extra interfaces on top of a real adapter. They see the same
+        // packets as the adapter itself, so counting them multiplies usage.
+        "lightweight filter", "packet scheduler", "native mac layer", "wfp 802.3", "-wfp ", "kernel debug", "filter driver"
     };
+
+    /// <summary>NDIS filter instances are named "<adapter>-<filter name>-0000".</summary>
+    private static readonly System.Text.RegularExpressions.Regex FilterInstance = new(@"-\d{4}$", System.Text.RegularExpressions.RegexOptions.Compiled);
 
     public static InterfaceRole Classify(string name, string description, bool isLoopback, bool isTunnelOrPpp)
     {
         if (isLoopback) return InterfaceRole.Ignored;
+        if (FilterInstance.IsMatch(name.Trim()) || FilterInstance.IsMatch(description.Trim())) return InterfaceRole.Ignored;
         string text = (name + " " + description).ToLowerInvariant();
         foreach (var m in IgnoredMarkers) if (text.Contains(m)) return InterfaceRole.Ignored;
         foreach (var m in VpnMarkers) if (text.Contains(m)) return InterfaceRole.Tunnel;

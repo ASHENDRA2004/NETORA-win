@@ -51,9 +51,10 @@ public sealed class SpeedMeterWindow : Window
         frame.MouseLeftButtonDown += (_, e) =>
         {
             if (e.ClickCount == 2) { openPage("live"); return; }
-            if (e.ButtonState == MouseButtonState.Pressed) DragMove();
+            if (e.ButtonState != MouseButtonState.Pressed) return;
+            DragMove(); // returns when the mouse is released
+            SavePosition();
         };
-        frame.MouseLeftButtonUp += (_, _) => SavePosition();
 
         WindowStartupLocation = WindowStartupLocation.Manual;
         var wa = SystemParameters.WorkArea;

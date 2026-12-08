@@ -142,6 +142,11 @@ public class CounterTests
     [InlineData("Work VPN", "WAN Miniport (IKEv2)", false, true, InterfaceRole.Ignored)]
     [InlineData("Office VPN", "Office", false, true, InterfaceRole.Tunnel)]
     [InlineData("Cellular", "Qualcomm Snapdragon X55 5G", false, false, InterfaceRole.Physical)]
+    [InlineData("Ethernet 3", "Microsoft Hyper-V Network Adapter #3", false, false, InterfaceRole.Physical)]
+    [InlineData("Ethernet 3-WFP Native MAC Layer LightWeight Filter-0000", "Microsoft Hyper-V Network Adapter #3-WFP Native MAC Layer LightWeight Filter-0000", false, false, InterfaceRole.Ignored)]
+    [InlineData("Ethernet 3-QoS Packet Scheduler-0000", "Microsoft Hyper-V Network Adapter #3-QoS Packet Scheduler-0000", false, false, InterfaceRole.Ignored)]
+    [InlineData("Wi-Fi-Npcap Packet Driver (NPCAP)-0000", "Intel(R) Wi-Fi 6 AX201 160MHz-Npcap Packet Driver (NPCAP)-0000", false, false, InterfaceRole.Ignored)]
+    [InlineData("Wi-Fi-Virtual WiFi Filter Driver-0000", "Intel(R) Wi-Fi 6 AX201 160MHz-Virtual WiFi Filter Driver-0000", false, false, InterfaceRole.Ignored)]
     public void ClassifiesAdapters(string name, string desc, bool loopback, bool tunnel, InterfaceRole expected) =>
         Assert.Equal(expected, InterfaceClassifier.Classify(name, desc, loopback, tunnel));
 }
