@@ -8,6 +8,19 @@ Companion to [NETORA for macOS](https://github.com/ASHENDRA2004/NETORA-APP).
 
 **[⬇ Download the latest version](https://github.com/ASHENDRA2004/NETORA-win/releases/latest)**
 
+<p align="center">
+  <img src="docs/screenshots/overview-dark.png" width="640" alt="Overview page, dark theme">
+  <img src="docs/screenshots/flyout-light.png" width="230" alt="Tray flyout, light theme">
+</p>
+
+| Applications | Data plans |
+|---|---|
+| ![Applications](docs/screenshots/apps-light.png) | ![Data plans](docs/screenshots/plans-dark.png) |
+| **Live monitor** | **Reports** |
+| ![Live monitor](docs/screenshots/live-dark.png) | ![Reports](docs/screenshots/reports-light.png) |
+
+<sub>Screenshots use synthetic demo data (`NETORA.exe --screenshots`), rendered on the Windows build machine.</sub>
+
 ---
 
 ## Install
