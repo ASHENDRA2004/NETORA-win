@@ -308,11 +308,12 @@ public class AlertTests
     public void EachThresholdOnce()
     {
         var sent = new HashSet<string>();
-        Assert.Empty(AlertEngine.ForPlan(Status(40), UnitStyle.Decimal, sent.Add).ToList());
-        var a = AlertEngine.ForPlan(Status(55), UnitStyle.Decimal, sent.Add).ToList();
+        var plan = new DataPlan { LimitBytes = 1_000_000_000 };
+        Assert.Empty(AlertEngine.ForPlan(Status(40, plan), UnitStyle.Decimal, sent.Add).ToList());
+        var a = AlertEngine.ForPlan(Status(55, plan), UnitStyle.Decimal, sent.Add).ToList();
         Assert.Single(a);
         Assert.Contains("50%", a[0].Title);
-        Assert.Empty(AlertEngine.ForPlan(Status(58), UnitStyle.Decimal, sent.Add).ToList());
+        Assert.Empty(AlertEngine.ForPlan(Status(58, plan), UnitStyle.Decimal, sent.Add).ToList());
     }
 
     [Fact]
