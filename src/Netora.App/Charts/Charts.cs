@@ -12,12 +12,14 @@ public abstract class ChartBase : FrameworkElement
     protected static readonly Typeface Face = new(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
     public UnitStyle Units { get; set; } = UnitStyle.Decimal;
     protected Point? Hover;
+    /// <summary>Turned off when rendering screenshots so the build machine's mouse position doesn't show tooltips.</summary>
+    public static bool HoverEnabled { get; set; } = true;
 
     protected ChartBase()
     {
         Loaded += (_, _) => Theme.Changed += InvalidateVisual;
         Unloaded += (_, _) => Theme.Changed -= InvalidateVisual;
-        MouseMove += (_, e) => { Hover = e.GetPosition(this); InvalidateVisual(); };
+        MouseMove += (_, e) => { if (!HoverEnabled) return; Hover = e.GetPosition(this); InvalidateVisual(); };
         MouseLeave += (_, _) => { Hover = null; InvalidateVisual(); };
         Background = Brushes.Transparent;
     }
@@ -36,7 +38,7 @@ public abstract class ChartBase : FrameworkElement
         if (v <= 0) return 1;
         double exp = Math.Pow(10, Math.Floor(Math.Log10(v)));
         double f = v / exp;
-        double nice = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;
+        double nice = f <= 1 ? 1 : f <= 1.5 ? 1.5 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 3 ? 3 : f <= 4 ? 4 : f <= 5 ? 5 : f <= 6 ? 6 : f <= 8 ? 8 : 10;
         return nice * exp;
     }
 
@@ -164,7 +166,8 @@ public sealed class BarChart : ChartBase
     {
         double left = ShowAxis ? 64 : 0, bottom = ShowAxis ? 20 : 0, top = 6;
         double w = ActualWidth - left, h = ActualHeight - bottom - top;
-        double max = NiceMax(_bars.Count == 0 ? 0 : _bars.Max(b => (double)b.Traffic.Total));
+        double peak = _bars.Count == 0 ? 0 : _bars.Max(b => (double)b.Traffic.Total);
+        double max = ShowAxis ? NiceMax(peak) : Math.Max(1, peak * 1.08);
         var gridPen = new Pen(Theme.Grid, 1);
         if (ShowAxis)
         {

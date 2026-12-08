@@ -150,7 +150,7 @@ public sealed class FlyoutWindow : Window
                 var color = Theme.MakeBrush(Theme.Palette[i++ % Theme.Palette.Length]);
                 apps.Children.Add(Ui.V(3,
                     Ui.Row((Ui.Star(), Ui.Text(a.Name, 13)), (Ui.Auto, Ui.Sub(Ui.Fmt(a.Traffic.Total, u), 12))),
-                    Ui.Bar(a.Traffic.Total / (double)max, color, 4)));
+                    Ui.Bar(a.Traffic.Total / (double)max, color, 4)).Also(r => r.Margin = new Thickness(0, 4, 0, 0)));
             }
         }
         _body.Children.Add(apps.Also(a => a.Margin = new Thickness(0, 12, 0, 0)));

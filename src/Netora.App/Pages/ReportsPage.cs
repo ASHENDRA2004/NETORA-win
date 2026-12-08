@@ -99,8 +99,9 @@ public sealed class ReportsPage : PageBase
         {
             n++;
             v.Children.Add(Ui.Row((Ui.Star(), Ui.Text(name, 13.5)),
-                                  (Ui.Px(90), Ui.Sub(total > 0 ? Ui.Percent(t.Total * 100.0 / total) : "", 12.5)),
-                                  (Ui.Px(100), Ui.Text(Ui.Fmt(t.Total, Units), 13.5, FontWeights.SemiBold))));
+                                  (Ui.Px(70), Ui.Sub(total > 0 ? Ui.Percent(t.Total * 100.0 / total) : "", 12.5)),
+                                  (Ui.Px(90), Ui.Text(Ui.Fmt(t.Total, Units), 13.5, FontWeights.SemiBold)))
+                .Also(r => r.Margin = new Thickness(0, 6, 0, 0)));
         }
         if (n == 0) v.Children.Add(Ui.Sub(empty, 13, wrap: true));
         return v;

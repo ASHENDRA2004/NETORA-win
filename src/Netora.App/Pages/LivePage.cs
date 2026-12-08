@@ -60,7 +60,8 @@ public sealed class LivePage : PageBase
             _apps.Children.Add(Ui.Sub(Model.PerAppActive ? "No app is using the network right now." : "Not available without administrator rights."));
             return;
         }
-        _apps.Children.Add(Ui.Row((Ui.Star(), Ui.Sub("Application")), (Ui.Px(130), Ui.Sub("Download")), (Ui.Px(130), Ui.Sub("Upload"))));
+        _apps.Children.Add(Ui.Row((Ui.Star(), Ui.Sub("Application")), (Ui.Px(130), Ui.Sub("Download")), (Ui.Px(130), Ui.Sub("Upload")))
+            .Also(r => r.Margin = new Thickness(0, 4, 0, 0)));
         foreach (var a in apps)
         {
             _apps.Children.Add(Ui.Row(

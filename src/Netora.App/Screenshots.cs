@@ -21,6 +21,7 @@ public static class Screenshots
             Directory.CreateDirectory(dir);
             var settings = Settings.InMemory();
             settings.OnboardingDone = true;
+            Charts.ChartBase.HoverEnabled = false;
             var store = new UsageStore(":memory:");
             DemoData.Seed(store, DateTimeOffset.Now, TimeZoneInfo.Local);
             app.InitDemo(settings, store);
@@ -80,7 +81,9 @@ public static class Screenshots
 
     private static void Save(FrameworkElement content, string path, Brush? background)
     {
-        double w = Math.Max(1, content.ActualWidth), h = Math.Max(1, content.ActualHeight);
+        // Include the element's own margin (the flyout's shadow area) so nothing is clipped.
+        double w = Math.Max(1, content.ActualWidth + content.Margin.Left + content.Margin.Right);
+        double h = Math.Max(1, content.ActualHeight + content.Margin.Top + content.Margin.Bottom);
         const double scale = 1.5; // crisp output regardless of the build machine's DPI
         var rtb = new RenderTargetBitmap((int)(w * scale), (int)(h * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
         var dv = new DrawingVisual();
