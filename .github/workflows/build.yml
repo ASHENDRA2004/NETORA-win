@@ -1,0 +1,82 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          $v = '1.0.0'
+          if ($env:GITHUB_REF -like 'refs/tags/v*') { $v = $env:GITHUB_REF_NAME.Substring(1) }
+          "value=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Unit tests
+        run: dotnet test tests/Netora.Core.Tests -c Release --logger "console;verbosity=normal"
+
+      - name: Publish (x64 and arm64, self-contained)
+        shell: pwsh
+        run: |
+          foreach ($rid in 'win-x64', 'win-arm64') {
+            dotnet publish src/Netora.App -c Release -r $rid --self-contained true -p:Version=${{ steps.version.outputs.value }} -o "out/$rid"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          Get-ChildItem out/win-x64 | Measure-Object -Property Length -Sum | ForEach-Object { "x64 size: {0:N0} bytes" -f $_.Sum }
+
+      - name: Self-test on Windows (real counters, real download, per-app trace)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath out/win-x64/NETORA.exe -ArgumentList '--selftest', "$pwd\selftest.json" -PassThru -Wait
+          Get-Content selftest.json
+          if ($p.ExitCode -ne 0) { Write-Error "Self-test failed with exit code $($p.ExitCode)"; exit 1 }
+
+      - name: Render UI screenshots (demo data)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath out/win-x64/NETORA.exe -ArgumentList '--screenshots', "$pwd\shots" -PassThru -Wait
+          Get-ChildItem shots
+          if (Test-Path shots/error.txt) { Get-Content shots/error.txt }
+          if ($p.ExitCode -ne 0) { Write-Error "Screenshot rendering failed"; exit 1 }
+
+      - name: Installers and portable zips
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          foreach ($arch in 'x64', 'arm64') {
+            & $iscc "/DVersion=${{ steps.version.outputs.value }}" "/DArch=$arch" installer\netora.iss
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Compress-Archive -Path "out/win-$arch/*" -DestinationPath "dist/NETORA-${{ steps.version.outputs.value }}-$arch-portable.zip" -Force
+          }
+          Get-ChildItem dist | ForEach-Object { "{0}  {1:N0} bytes  {2}" -f $_.Name, $_.Length, (Get-FileHash $_.FullName -Algorithm SHA256).Hash }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: netora-windows
+          path: dist/*
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selftest-and-screenshots
+          path: |
+            selftest.json
+            shots/

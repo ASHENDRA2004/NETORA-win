@@ -1,0 +1,9 @@
+bin/
+obj/
+out/
+dist/
+shots/
+*.user
+.vs/
+.DS_Store
+TestResults/
